@@ -92,13 +92,11 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
   );
 
   @override
-  Stream<CallSessionModel> get callSessionStream => _callSessionController.stream;
+  Stream<CallSessionModel> get callSessionStream =>
+      _callSessionController.stream;
 
   @override
   Future<void> initializeEngine() async {
-    final hasPermissions = await PermissionHandlerService.checkVideoCallPermissions();
-    if (!hasPermissions) throw VideoCallException('Permissions denied');
-
     _engine = createAgoraRtcEngine();
     await _engine!.initialize(
       const RtcEngineContext(
@@ -120,23 +118,32 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
       RtcEngineEventHandler(
         onJoinChannelSuccess: (connection, _) async {
           await _engine!.startPreview();
-          _updateSession(_currentSession.copyWith(status: CallStatus.connected));
+          _updateSession(
+            _currentSession.copyWith(status: CallStatus.connected),
+          );
         },
         onUserJoined: (_, remoteUid, __) {
           final existingParticipant =
-              _currentSession.participants.where((p) => p.uid == remoteUid).firstOrNull;
+              _currentSession.participants
+                  .where((p) => p.uid == remoteUid)
+                  .firstOrNull;
           if (existingParticipant != null) return;
 
           final isScreenShareUser = _isScreenShareUid(remoteUid);
 
           final newParticipant = CallParticipantModel(
             uid: remoteUid,
-            name: isScreenShareUser ? 'Screen Share $remoteUid' : 'User $remoteUid',
+            name:
+                isScreenShareUser
+                    ? 'Screen Share $remoteUid'
+                    : 'User $remoteUid',
             isVideoEnabled: true,
             isAudioEnabled: !isScreenShareUser,
             isLocal: false,
             videoSource:
-                isScreenShareUser ? ParticipantVideoSource.screen : ParticipantVideoSource.camera,
+                isScreenShareUser
+                    ? ParticipantVideoSource.screen
+                    : ParticipantVideoSource.camera,
             isSharingScreen: isScreenShareUser,
           );
 
@@ -161,7 +168,8 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
                     if (p.uid == remoteUid) {
                       return (p as CallParticipantModel).copyWith(
                         isVideoEnabled:
-                            state == RemoteVideoState.remoteVideoStateStarting ||
+                            state ==
+                                RemoteVideoState.remoteVideoStateStarting ||
                             state == RemoteVideoState.remoteVideoStateDecoding,
                       );
                     }
@@ -224,7 +232,12 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
   @override
   Future<void> leaveChannel() async {
     await _engine?.leaveChannel();
-    _updateSession(_currentSession.copyWith(status: CallStatus.disconnected, participants: []));
+    _updateSession(
+      _currentSession.copyWith(
+        status: CallStatus.disconnected,
+        participants: [],
+      ),
+    );
   }
 
   @override
@@ -235,13 +248,21 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
     final updated =
         _currentSession.participants
             .map((p) {
-              if (p.isLocal) return (p as CallParticipantModel).copyWith(isVideoEnabled: newState);
+              if (p.isLocal)
+                return (p as CallParticipantModel).copyWith(
+                  isVideoEnabled: newState,
+                );
               return p;
             })
             .cast<CallParticipantModel>()
             .toList();
 
-    _updateSession(_currentSession.copyWith(isLocalVideoEnabled: newState, participants: updated));
+    _updateSession(
+      _currentSession.copyWith(
+        isLocalVideoEnabled: newState,
+        participants: updated,
+      ),
+    );
   }
 
   @override
@@ -255,7 +276,12 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
           return p;
         }).toList();
 
-    _updateSession(_currentSession.copyWith(isLocalAudioEnabled: newState, participants: updated));
+    _updateSession(
+      _currentSession.copyWith(
+        isLocalAudioEnabled: newState,
+        participants: updated,
+      ),
+    );
   }
 
   @override
@@ -267,7 +293,9 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
   Future<void> startScreenShare({ScreenCaptureConfig? config}) async {
     if (_screenShareState.isActive) return;
 
-    final localParticipant = _currentSession.participants.firstWhere((p) => p.isLocal);
+    final localParticipant = _currentSession.participants.firstWhere(
+      (p) => p.isLocal,
+    );
     final captureConfig = config ?? const ScreenCaptureConfig();
 
     final screenShareUid = localParticipant.uid + 1000;
@@ -308,7 +336,10 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
     );
 
     await _engine!.startScreenCapture(
-      ScreenCaptureParameters2(captureAudio: captureConfig.captureAudio, captureVideo: true),
+      ScreenCaptureParameters2(
+        captureAudio: captureConfig.captureAudio,
+        captureVideo: true,
+      ),
     );
 
     _updateSession(
@@ -337,7 +368,9 @@ class AgoraVideoCallDataSourceImpl implements AgoraVideoCallDataSource {
     _updateSession(
       _currentSession.copyWith(
         participants: updatedParticipants,
-        screenSharingInfo: const ScreenSharingInfo(status: ScreenSharingStatus.idle),
+        screenSharingInfo: const ScreenSharingInfo(
+          status: ScreenSharingStatus.idle,
+        ),
       ),
     );
   }

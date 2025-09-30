@@ -1,0 +1,59 @@
+name: flutter_video_call_hipster_demo
+description: "A Flutter video call application with real-time communication features."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # State Management
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.5
+  
+  # HTTP & API
+  http: ^1.1.0
+  dio: ^5.3.2
+  
+  # Local Storage & Caching
+  shared_preferences: ^2.2.2
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  
+  # Video SDK - Using Agora for better Flutter support
+  agora_rtc_engine: ^6.5.3
+  
+  # Permissions
+  permission_handler: ^12.0.1
+  
+  # UI & Navigation
+  go_router: ^16.2.4
+  cached_network_image: ^3.3.0
+  flutter_svg: ^2.0.9
+  
+  # Utils
+  uuid: ^4.1.0
+  intl: ^0.20.2
+  dartz: ^0.10.1
+  get_it: ^8.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.7
+  mockito: ^5.4.2
+
+flutter:
+  uses-material-design: true
+  
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
